@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: tapo
+      POSTGRES_USER: tapo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - events:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "tapo", "-d", "tapo"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  dashboard:
+    build: .
+    environment:
+      CAMERA_HOST: ${CAMERA_HOST:?Set CAMERA_HOST in .env}
+      CAMERA_USERNAME: ${CAMERA_USERNAME:?Set CAMERA_USERNAME in .env}
+      CAMERA_PASSWORD: ${CAMERA_PASSWORD:?Set CAMERA_PASSWORD in .env}
+      CAMERA_STREAM: ${CAMERA_STREAM:-stream2}
+      CAMERA_PORT: ${CAMERA_PORT:-554}
+      MOTION_THRESHOLD: ${MOTION_THRESHOLD:-0.02}
+      MOTION_COOLDOWN_SECONDS: ${MOTION_COOLDOWN_SECONDS:-10}
+      PERSON_DETECTION: ${PERSON_DETECTION:-true}
+      PERSON_MIN_SCORE: ${PERSON_MIN_SCORE:-0.70}
+      POSTGRES_HOST: db
+      POSTGRES_DB: tapo
+      POSTGRES_USER: tapo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8001:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8001/api/events?limit=1', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      start_period: 8s
+      retries: 3
+    stop_grace_period: 20s
+    restart: unless-stopped
+
+volumes:
+  events:
