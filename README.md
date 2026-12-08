@@ -2,6 +2,8 @@
 
 Tapo Camera Monitor turns a Tapo C200's local RTSP stream into a searchable history of motion and connection events. When something moves, the backend samples a few frames and checks whether a person or a human hand is visible. A React dashboard shows the camera status, an optional live preview, and the result for each event. Frames stay in memory. PostgreSQL keeps the timestamps, motion measurements, and model decisions.
 
+![Tapo Camera Monitor dashboard with a live camera preview, camera details, and recent motion events](docs/screenshots/dashboard-live.jpg)
+
 ## Run locally with Docker Compose
 
 You need Docker Compose and a C200 reachable from the Docker host. In the Tapo mobile app, open the camera's **Settings → Advanced Settings → Camera Account** and create credentials for local streaming. Use these credentials and the camera's LAN address in the steps below. [TP-Link camera setup guide](https://www.tp-link.com/us/support/faq/2680/)
